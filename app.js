@@ -166,8 +166,8 @@
   }
 
   async function fetchAi(task, text, rule) {
-    // 1) Vercel serverless fonksiyonu varsa onu kullan
-    try {
+    // 1) Vercel serverless fonksiyonu varsa onu kullan (GitHub Pages'te atlanır)
+    if (!location.hostname.endsWith("github.io")) try {
       const res = await fetch("/api/evaluate", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ task, text, ruleTotal: rule.total, ruleCriteria: rule.criteria })
