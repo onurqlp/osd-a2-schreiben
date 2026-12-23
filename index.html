@@ -14,10 +14,10 @@
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">A2</div>
+        <div class="brand-mark">AYDA</div>
         <div>
-          <div class="brand-title">Schreibtrainer</div>
-          <div class="brand-sub">ÖSD · Aufgabe 1</div>
+          <div class="brand-title">AYDA Dil</div>
+          <div class="brand-sub">ÖSD A2 · Schreibtrainer</div>
         </div>
       </div>
 
@@ -49,10 +49,11 @@
 
       <div class="side-section">
         <div class="side-title">Soru havuzu</div>
+        <button id="openExamList" class="list-open-btn">📋 20 Deneme · Tek Liste</button>
         <select id="poolFilter" class="pool-select">
-          <option value="all">Tümü · 36 görev</option>
-          <option value="ayda">AYDA 20 Deneme Sınavı</option>
-          <option value="temel">Temel 16 görev</option>
+          <option value="all">Rastgele · Tümü (36)</option>
+          <option value="ayda">Rastgele · AYDA 20</option>
+          <option value="temel">Rastgele · Temel 16</option>
         </select>
       </div>
 
@@ -74,7 +75,7 @@
     <main class="main">
       <header class="topbar">
         <div>
-          <div class="eyebrow">SCHRIFTLICHER AUSDRUCK · AUFGABE 1</div>
+          <div class="eyebrow">AYDA DİL AKADEMİSİ · SCHRIFTLICHER AUSDRUCK · AUFGABE 1</div>
           <h1 id="taskTitle">Kurze Nachricht / E-Mail</h1>
         </div>
         <div class="topbar-right">
@@ -86,6 +87,27 @@
         </div>
       </header>
 
+      <div id="examNav" class="exam-nav hidden">
+        <button id="prevExamBtn">← Önceki deneme</button>
+        <span id="examNavLabel">AYDA Deneme</span>
+        <button id="nextExamBtn">Sonraki deneme →</button>
+      </div>
+
+      <div id="examListView" class="exam-list-view hidden">
+        <div class="exam-list-head">
+          <div>
+            <h2>AYDA · 20 Deneme Sınavı (Tek Liste)</h2>
+            <p>Her deneme: gelen e-posta + 4 soru · ~50 kelime · 30 dk · 15 puan. Çözmek için satıra tıkla.</p>
+          </div>
+          <button id="closeExamList" class="soft-btn">Çalışma alanına dön ✕</button>
+        </div>
+        <table class="exam-table">
+          <thead><tr><th>#</th><th>Deneme / Konu</th><th>Alıcı</th><th>Durum</th><th></th></tr></thead>
+          <tbody id="examListBody"></tbody>
+        </table>
+      </div>
+
+      <div id="workArea">
       <div class="intro-bar">
         <div>
           <strong>ÖSD A2 · Schreiben Aufgabe 1 nedir?</strong>
@@ -169,6 +191,7 @@
           </div>
         </div>
       </section>
+      </div>
     </main>
   </div>
 

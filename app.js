@@ -235,7 +235,7 @@
       $("nextReason").textContent = t._reason || "Yeni görev seçildi.";
       renderTask(t);
       startTimer();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setView("work");
     }
   }
 
@@ -261,7 +261,68 @@
       : '<p class="muted">Henüz kayıtlı hata yok. Birkaç görev çözdükçe burada birikecek.</p>';
   }
 
+  /* --- AYDA 20 Deneme · Tek Liste --- */
+  const aydaTasks = () => (window.BUILTIN_TASKS || [])
+    .filter(t => t.source === "ayda")
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+
+  function renderExamList() {
+    const list = aydaTasks();
+    const hist = {};
+    (state.profile.history || []).forEach(h => { hist[h.taskId] = h; });
+    $("examListBody").innerHTML = list.map((t, i) => {
+      const h = hist[t.id];
+      const status = h ? `<span class="exam-status done">✓ ${h.total15}/15 P.</span>` : '<span class="exam-status">Çözülmedi</span>';
+      const sub = (t.bullets || []).map(b => b.replace(/^·\s*/, "")).join(" · ");
+      const sender = (t.situation.match(/Von:\s*(\w+)@/) || [])[1] || "";
+      const who = sender ? sender.charAt(0).toUpperCase() + sender.slice(1) : "—";
+      return `<tr class="exam-row ${currentTask && currentTask.id === t.id ? "active" : ""}" data-exam-id="${E.escapeHtml(t.id)}">
+        <td><span class="exam-num">${String(i + 1).padStart(2, "0")}</span></td>
+        <td><div class="exam-title">${E.escapeHtml(t.title)}</div><div class="exam-sub">${E.escapeHtml(sub.slice(0, 155))}${sub.length > 155 ? "…" : ""}</div></td>
+        <td>${E.escapeHtml(who)}</td>
+        <td>${status}</td>
+        <td><button class="exam-open" data-exam-open="${E.escapeHtml(t.id)}">Çöz →</button></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function setView(v) {
+    $("examListView").classList.toggle("hidden", v !== "list");
+    $("workArea").classList.toggle("hidden", v === "list");
+    const isAyda = currentTask && currentTask.source === "ayda";
+    $("examNav").classList.toggle("hidden", !isAyda || v === "list");
+    if (isAyda) {
+      const idx = aydaTasks().findIndex(t => t.id === currentTask.id);
+      $("examNavLabel").textContent = `${currentTask.title} · ${idx + 1}/20`;
+    }
+    if (v === "list") renderExamList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openExam(id) {
+    const t = taskById(id);
+    if (!t) return;
+    $("nextReason").textContent = `${t.title} · AYDA Deneme Sınavı.`;
+    renderTask(t);
+    startTimer();
+    setView("work");
+  }
+
+  function stepExam(delta) {
+    const list = aydaTasks();
+    const idx = list.findIndex(t => currentTask && t.id === currentTask.id);
+    if (idx >= 0 && list[idx + delta]) openExam(list[idx + delta].id);
+  }
+
   // Events
+  $("openExamList").addEventListener("click", () => setView("list"));
+  $("closeExamList").addEventListener("click", () => setView("work"));
+  $("examListBody").addEventListener("click", e => {
+    const row = e.target.closest("[data-exam-open], .exam-row");
+    if (row) openExam(row.dataset.examOpen || row.dataset.examId);
+  });
+  $("prevExamBtn").addEventListener("click", () => stepExam(-1));
+  $("nextExamBtn").addEventListener("click", () => stepExam(1));
   $("editor").addEventListener("input", updateLive);
   $("evaluateBtn").addEventListener("click", () => evaluate(false));
   $("clearBtn").addEventListener("click", () => { $("editor").value = ""; updateLive(); $("editor").focus(); });
@@ -321,6 +382,7 @@
       renderTask(list[Math.floor(Math.random() * Math.min(4, list.length))] || list[0]);
       $("nextReason").textContent = state.poolFilter === "ayda" ? "AYDA 20 Deneme Sınavı havuzundan seçildi." : "Seçili havuzdan yeni görev.";
       startTimer();
+      setView("work");
     }
   });
 
