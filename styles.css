@@ -36,6 +36,8 @@ button{cursor:pointer}
 .segmented button{flex:1;border:0;background:transparent;color:#aeb8c2;padding:7px 4px;border-radius:7px;font-size:12px;font-weight:600}
 .segmented button.active{background:#3b4652;color:#fff}
 
+.pool-select{width:100%;background:#252d36;color:#e8e6e1;border:1px solid #3a444f;border-radius:9px;padding:8px 10px;font-size:12.5px;outline:none}
+.pool-select:focus{border-color:#c0392b}
 .weak-list{display:flex;flex-wrap:wrap;gap:6px}
 .weak-chip{background:#3a2d2b;color:#f3c6bd;border:1px solid #5c3c37;padding:3px 8px;border-radius:99px;font-size:11px}
 .weak-chip:hover{background:#543632}

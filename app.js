@@ -9,7 +9,7 @@
     seen: [], tasks: 0, xp: 0, streak: 0, history: []
   });
 
-  let state = { profile: defaultProfile(), customTasks: [], aiEnabled: true, mode: "practice" };
+  let state = { profile: defaultProfile(), customTasks: [], aiEnabled: true, mode: "practice", poolFilter: "all" };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved && typeof saved === "object") state = Object.assign(state, saved);
@@ -19,6 +19,10 @@
 
   function save() { localStorage.setItem(STORE, JSON.stringify(state)); }
   function pool() { return (window.BUILTIN_TASKS || []).concat(state.customTasks); }
+  function activePool() {
+    const f = state.poolFilter || "all";
+    return f === "all" ? pool() : pool().filter(t => (t.source || "temel") === f);
+  }
   function taskById(id) { return pool().find(t => t.id === id); }
 
   let currentTask = null;
@@ -72,7 +76,7 @@
   }
   function startTimer() {
     clearInterval(timerId);
-    seconds = state.mode === "exam" ? 20 * 60 : 0;
+    seconds = state.mode === "exam" ? 30 * 60 : 0;
     $("timer").textContent = fmt(seconds);
     timerId = setInterval(() => {
       if (state.mode === "exam") {
@@ -226,7 +230,7 @@
 
   function nextTask(focus) {
     const p = state.profile;
-    const t = E.pickNext(p, pool(), currentTask, lastResult, focus);
+    const t = E.pickNext(p, activePool(), currentTask, lastResult, focus);
     if (t) {
       $("nextReason").textContent = t._reason || "Yeni görev seçildi.";
       renderTask(t);
@@ -291,7 +295,7 @@
       if (!Array.isArray(arr) || !arr.length) throw new Error("Boş veya geçersiz dizi");
       const valid = arr.filter(t => t && t.situation && Array.isArray(t.bullets));
       if (!valid.length) throw new Error("Her örnekte situation ve bullets alanları olmalı");
-      valid.forEach((t, i) => { if (!t.id) t.id = "custom_" + Date.now() + "_" + i; });
+      valid.forEach((t, i) => { if (!t.id) t.id = "custom_" + Date.now() + "_" + i; t.source = "custom"; });
       state.customTasks = state.customTasks.concat(valid);
       $("importJson").value = "";
       $("importMsg").textContent = `${valid.length} örnek havuza eklendi. Toplam ${pool().length} görev.`;
@@ -304,12 +308,27 @@
     if (!confirm("Tüm ilerleme ve Fehlerheft silinsin mi?")) return;
     state.profile = defaultProfile();
     state.customTasks = [];
+    state.poolFilter = "all";
+    $("poolFilter").value = "all";
     save(); renderStats(); renderTask(pool()[0]); nextTask(null);
+  });
+
+  $("poolFilter").addEventListener("change", e => {
+    state.poolFilter = e.target.value;
+    save();
+    const list = activePool();
+    if (list.length) {
+      renderTask(list[Math.floor(Math.random() * Math.min(4, list.length))] || list[0]);
+      $("nextReason").textContent = state.poolFilter === "ayda" ? "AYDA 20 Deneme Sınavı havuzundan seçildi." : "Seçili havuzdan yeni görev.";
+      startTimer();
+    }
   });
 
   // Init
   $("aiToggle").checked = state.aiEnabled;
-  const initial = pool()[Math.floor(Math.random() * Math.min(4, pool().length))] || pool()[0];
+  $("poolFilter").value = state.poolFilter || "all";
+  const list0 = activePool();
+  const initial = list0[Math.floor(Math.random() * Math.min(4, list0.length))] || list0[0];
   if (initial) {
     renderTask(initial);
     $("nextReason").textContent = "A2 kalibrasyonu için başlangıç görevi.";
