@@ -11,7 +11,7 @@ window.BUILTIN_TASKS = [
       "· entschuldige dich für die Absage",
       "· erkläre, warum du nicht kommen kannst",
       "· schlage einen neuen Termin vor",
-      "· · schreib, wann du wieder Zeit hast"
+      "· schreib, wann du wieder Zeit hast"
     ],
     "register": "informell",
     "minWords": 40,
@@ -54,7 +54,7 @@ window.BUILTIN_TASKS = [
       "· lade Julia zu deiner Feier ein",
       "· nenne Datum, Uhrzeit und Ort",
       "· frage, ob sie kommen kann",
-      "· · nenne, was es zu essen oder zu trinken gibt"
+      "· nenne, was es zu essen oder zu trinken gibt"
     ],
     "register": "informell",
     "minWords": 40,
@@ -98,7 +98,7 @@ window.BUILTIN_TASKS = [
       "· sage, dass du für zwei Tage weg bist",
       "· bitte ihn, die Blumen zu gießen",
       "· danke ihm und sage, wann du zurückkommst",
-      "· · sag, wo der Schlüssel liegt"
+      "· sag, wo der Schlüssel liegt"
     ],
     "register": "informell",
     "minWords": 40,
@@ -141,7 +141,7 @@ window.BUILTIN_TASKS = [
       "· entschuldige dich, dass du fehlst",
       "· erkläre, dass du krank bist",
       "· frage, was du nachholen sollst",
-      "· · bedanke dich für die Hilfe"
+      "· bedanke dich für die Hilfe"
     ],
     "register": "halbformell",
     "minWords": 40,
@@ -184,7 +184,7 @@ window.BUILTIN_TASKS = [
       "· erzähle, wo du bist und wie es dir gefällt",
       "· beschreibe das Wetter oder eine Aktivität",
       "· frage Nina, was sie in den Ferien macht",
-      "· · schreib, was ihr gestern gemacht habt"
+      "· schreib, was ihr gestern gemacht habt"
     ],
     "register": "informell",
     "minWords": 40,
@@ -228,7 +228,7 @@ window.BUILTIN_TASKS = [
       "· sage, dass das Training heute ausfällt",
       "· nenne den Grund",
       "· schlage einen Ersatztermin vor",
-      "· · bitte um eine kurze Rückmeldung"
+      "· bitte um eine kurze Rückmeldung"
     ],
     "register": "informell",
     "minWords": 40,
@@ -272,7 +272,7 @@ window.BUILTIN_TASKS = [
       "· informiere sie über das Paket",
       "· sage, wann sie es abholen kann",
       "· frage, ob alles in Ordnung ist",
-      "· · sag, wo das Paket steht"
+      "· sag, wo das Paket steht"
     ],
     "register": "informell",
     "minWords": 40,
@@ -316,7 +316,7 @@ window.BUILTIN_TASKS = [
       "· sage den Termin am Dienstag ab",
       "· nenne den Grund",
       "· bitte um einen neuen Termin",
-      "· · nenne deine Telefonnummer für Rückfragen"
+      "· nenne deine Telefonnummer für Rückfragen"
     ],
     "register": "formell",
     "minWords": 40,
@@ -360,7 +360,7 @@ window.BUILTIN_TASKS = [
       "· informiere sie über die Verspätung",
       "· nenne die neue Ankunftszeit",
       "· schlage vor, wo ihr euch treffen könnt",
-      "· · sag, ob du allein weiterfährst oder warten kannst"
+      "· sag, ob du allein weiterfährst oder warten kannst"
     ],
     "register": "informell",
     "minWords": 40,
@@ -404,7 +404,7 @@ window.BUILTIN_TASKS = [
       "· erzähle, dass die Heizung nicht funktioniert",
       "· bitte ihn, den Hausmeister anzurufen",
       "· sage, dass du im Wohnzimmer wartest",
-      "· · berichte, was du schon versucht hast"
+      "· berichte, was du schon versucht hast"
     ],
     "register": "informell",
     "minWords": 40,
@@ -448,7 +448,7 @@ window.BUILTIN_TASKS = [
       "· frage, was sie braucht",
       "· sage, was du schon gekauft hast",
       "· schlage vor, dass ihr heute zusammen kocht",
-      "· · sag, wann du zu Hause bist"
+      "· sag, wann du zu Hause bist"
     ],
     "register": "informell",
     "minWords": 40,
@@ -492,7 +492,7 @@ window.BUILTIN_TASKS = [
       "· frage, ob noch Plätze frei sind",
       "· nenne den Kurs und den Termin",
       "· frage nach dem Preis und den Zutaten",
-      "· · nenne die Uhrzeit des Kurses"
+      "· nenne die Uhrzeit des Kurses"
     ],
     "register": "halbformell",
     "minWords": 40,
@@ -536,7 +536,7 @@ window.BUILTIN_TASKS = [
       "· beschreibe das Problem freundlich",
       "· erinnere ihn an euren Putzplan",
       "· mache einen konkreten Vorschlag für diese Woche",
-      "· · sage, was du diese Woche übernehmen kannst"
+      "· sage, was du diese Woche übernehmen kannst"
     ],
     "register": "informell",
     "minWords": 40,
@@ -580,7 +580,7 @@ window.BUILTIN_TASKS = [
       "· entschuldige dich für die kurzfristige Absage",
       "· erkläre die Situation genau",
       "· mache einen Alternativvorschlag",
-      "· · erkläre, warum du nicht frei bist"
+      "· erkläre, warum du nicht frei bist"
     ],
     "register": "informell",
     "minWords": 40,
@@ -624,7 +624,7 @@ window.BUILTIN_TASKS = [
       "· erinnere an deine Bewerbung",
       "· frage höflich nach dem Stand",
       "· biete an, weitere Unterlagen zu schicken",
-      "· · sag, für welche Abteilung du dich beworben hast"
+      "· sag, für welche Abteilung du dich beworben hast"
     ],
     "register": "formell",
     "minWords": 40,
@@ -668,7 +668,7 @@ window.BUILTIN_TASKS = [
       "· drücke dein Mitgefühl aus",
       "· ermutige sie und gib einen Rat",
       "· schlage vor, gemeinsam zu lernen",
-      "· · schlage einen Termin zum Üben vor"
+      "· schlage einen Termin zum Üben vor"
     ],
     "register": "informell",
     "minWords": 40,
