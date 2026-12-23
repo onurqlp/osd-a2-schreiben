@@ -26,9 +26,8 @@ Resmî ÖSD 15 puan tablosu (TL hariç):
 - L (Lexik): 0-5 (A2 kelime çeşitliliği ve uygunluğu)
 - F (Formale Richtigkeit): 0-5 (artikel/kasus, fiil konumu, Perfekt, yazım, noktalama; anlaşılabilirliği bozan ciddi hataları cezalandır)
 - cefr: "A1" | "A2" | "A2+" | "B1"
-- comment: Türkçe tek cümlelik genel öneri (belirli bir kelime veya hata uydurma; yalnızca genel yönlendirme)
 Kural motorunun bulguları (referans): puan=${body.rule?.total ?? "?"}/100, kelime=${body.rule?.wordCount ?? "?"}, kapsam=${body.rule?.covered ?? "?"}/${body.rule?.bulletCount ?? "?"}, işaretli hata=${body.rule?.marks ?? 0}.
-JSON şeması: {"A":0,"K":2,"T":1,"L":3,"F":3,"nb":false,"cefr":"A2","comment":"..."}`;
+JSON şeması (yalnızca puanlar): {"A":0,"K":2,"T":1,"L":3,"F":3,"nb":false,"cefr":"A2"}`;
 
   const user = `Görev: ${task.title || ""}\nDurum: ${task.situation || ""}\n4 madde: ${JSON.stringify(task.bullets || [])}\nRegister: ${task.register || "informell"}\n\nÖğrenci metni:\n${text}`;
 
@@ -66,8 +65,8 @@ JSON şeması: {"A":0,"K":2,"T":1,"L":3,"F":3,"nb":false,"cefr":"A2","comment":"
       aiAvailable: true, provider: "free-ai",
       ai: {
         criteria, nb, total15: p, cefr, comment, feedback: [],
-        verdict: nb ? "AI: Görev kapsamı %50'nin altında (n. b.) → 0 puan."
-          : `Ücretsiz AI + resmî ÖSD kural motoru: ${p}/15 P. (TL kural ile ayrı uygulanır).`
+        verdict: nb ? "Görev kapsamı yarıdan az → 0 puan. Önce bütün maddelere cevap yaz."
+          : `Resmî ÖSD A2 tablosuna göre ${p}/15 puan (kelime sayısı ve renkli hatalar aşağıda).`
       }
     }));
   } catch (_) {

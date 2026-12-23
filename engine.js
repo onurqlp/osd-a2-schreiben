@@ -26,7 +26,7 @@
     "hilfe","rückmeldung","unterlage","blume","kollegin","kursleiterin","nachbarin","freundin","stadt",
     "straße","woche","uhr","karte","karten","musik","zeitung","bibliothek","abteilung","stelle","straße"
   ];
-  const NEUT = ["paket","haus","feld","wetter","wasser","geschenk","praktikum","gespräch","thema","beispiel","ende","büro","zimmer","buch","kind","feld","hallo"];
+  const NEUT = ["paket","haus","feld","wetter","wasser","geschenk","praktikum","gespräch","thema","beispiel","ende","büro","zimmer","buch","kind"];
 
   const LOWERCASE_NOUNS = Array.from(new Set(MASC.concat(FEM.filter(w => w !== "bitte"), NEUT, [
     "geburtstag","urlaub","einkauf","supermarkt","wohnzimmer","schlafzimmer","bahnhof","haupteingang",
@@ -111,7 +111,7 @@
     /* --- FO: Orthografie & Interpunktion --- */
     add(/\bzu\s+hause\b/gi, "Orthografie", '„zu Hause“ yazımı', 'Birleşik yazılır: zuhause.', "zuhause", 0.7);
     add(/\bauf\s+grund\b/gi, "Orthografie", '„aufgrund“ yazımı', '"aufgrund" tek kelime yazılır.', "aufgrund", 0.7);
-    add(/\s+[,.;!?]/g, "Interpunktion", "Noktalama öncesi boşluk", "Virgül, nokta ve ünlemden önce boşluk bırakılmaz.", "", 0.5);
+    add(/\s+[,.;!?]/g, "Interpunktion", "Noktalama işaretinden önce boşluk var", "Virgül ve noktadan önce boşluk olmaz. Örnek: 'Hallo Lisa ,' → 'Hallo Lisa,'.", "", 0.5);
     // Komma vor weil / dass / wenn
     add(/(?<!,)\s+(weil|dass|wenn)\b/gi, "Interpunktion", "weil / dass / wenn öncesinde virgül eksik", "Almancada bu bağlaçlardan önce virgül zorunludur: …, weil ich krank bin.", ", $1", 0.7);
     // Satzschluss (imzadan sonra nokta gerekmez: "Liebe Grüße, Anna")
@@ -257,26 +257,76 @@
       marks.some(m => m.category === "Syntax" && /weil|dass/i.test(m.matched)) ? ["Nebensatz"] : []
     )));
 
-    /* --- Feedback (ÖSD sırasına göre, sıkı ve açıklayıcı) --- */
+    /* --- Öğrenci dostu, sade Türkçe geri bildirim --- */
+    const CAT_TR = {
+      Morphologie: "Artikel / Kasus / Fiil",
+      Syntax: "Cümle düzeni",
+      Orthografie: "Büyük harf / Yazım",
+      Interpunktion: "Virgül / Nokta",
+      Register: "Hitap (du / Sie)"
+    };
+    const errCount = marks.filter(m => m.category !== "Register").length;
     const feedback = [];
-    feedback.push({ type: nb || a < 0 ? "err" : "ok", title: `Aufgabe (A) · ${proper}/${n} erfüllt`, text: aNote });
-    feedback.push({ type: tl < 0 ? "err" : "ok", title: `Textlänge (TL) · ${wc} Wörter`, text: tlNote });
-    feedback.push({ type: k >= 2 ? "ok" : "err", title: `Kommunikative Angemessenheit (K) · ${k}/2`,
-      text: k === 2 ? "Anrede, Gruß, Register und Bezug auf den Impulstext stimmen." :
-        `Eksik: ${!greeting ? "Anrede" : ""}${!greeting && !closing ? ", " : ""}${!closing ? "Grußformel" : ""}${regErrors ? ", Register" : ""}${!contextHit ? ", Impulstext-Bezug" : ""}.` });
-    feedback.push({ type: t >= 1 ? "ok" : "err", title: `Textaufbau / Kohärenz (T) · ${t}/2`,
-      text: `${sents.length} Satz, ${connCount} Konnektor, ${starts.size} farklı cümle başlangıcı.` });
-    feedback.push({ type: l >= 3 ? "ok" : "err", title: `Lexik (L) · ${l}/5`,
-      text: `İçerik kelimesi çeşitliliği %${Math.round(uniqueRatio * 100)}${repeated ? "; tekrar eden kelime var" : ""}.` });
-    feedback.push({ type: f >= 4 ? "ok" : "err", title: `Formale Richtigkeit (F) · ${f}/5`,
-      text: marks.filter(m => m.category !== "Register").length === 0 ? "Biçimsel hata bulunamadı." :
-        `${marks.filter(m => m.category !== "Register").length} hata (Morphologie / Syntax / Orthografie / Interpunktion). Aşağıda tek tek işaretlendi.` });
+    const firstFix = nb
+      ? (wc < 26 ? "Önce en az 40 kelime yaz. 26 kelimenin altı sınavda otomatik 0 puan demektir." : "Verilen maddelerin en az yarısına kendi cümlenle cevap ver; maddeleri kopyalama.")
+      : a < 0 ? "Önce eksik maddeleri tamamla: görev kapsamı puanının en büyük kısmını belirler."
+      : k < 2 ? "Başa selamlama, sona kapanış ekle ve du/Sie kullanımını tutarlı tut."
+      : f <= 2 ? "Aşağıda renkli işaretli dilbilgisi hatalarını tek tek düzelt."
+      : "Çok iyi! Küçük yazım ve akış iyileştirmeleriyle puanını yükseltebilirsin.";
+    feedback.push({ type: nb || a < 0 ? "err" : "ok", title: "Kısa özet", text: firstFix });
 
-    marks.slice(0, 14).forEach(m => {
+    feedback.push({
+      type: nb || a < 0 ? "err" : "ok",
+      title: `1) Görev kapsamı: ${proper}/${n} madde yazıldı`,
+      text: a === -99 ? "Yarıdan az madde yazıldı veya maddeler kopyalandı → sınavda 0 puan (n. b.). Her maddeye kendi cümlenle cevap ver."
+        : a === 1 ? "4 maddenin hepsi eksiksiz + kendi ek bilgin var → +1 puan."
+        : a === 0 ? "4 maddenin hepsi yeterince cevaplanmış → bu kriterden puan düşmedi."
+        : a === -1 ? "1 madde eksik veya çok kısa → -1 puan. O maddeye bir cümle ekle."
+        : "2 veya daha fazla madde eksik ya da kısa → -2 puan. Önce bütün maddeleri tamamla."
+    });
+    feedback.push({
+      type: tl < 0 ? "err" : "ok",
+      title: `2) Uzunluk: ${wc} kelime`,
+      text: tl === -99 ? "En az 26 kelime gerekir; 26'nın altında yazı değerlendirilmez (0 puan). Hedef: 40–55 kelime."
+        : tl === 0 ? "40 kelime ve üzeri → uzunluktan puan düşmedi. Hedef 40–55 kelime."
+        : `${tl} puan düşüldü. 40 kelimeye ulaşmak için eksik maddelere birer cümle ekle.`
+    });
+    feedback.push({
+      type: k >= 2 ? "ok" : "err",
+      title: `3) Selamlama ve hitap: ${k}/2`,
+      text: k === 2 ? "Selamlama, kapanış ve du/Sie kullanımı doğru."
+        : "Eksikleri ekle: başta 'Hallo Lisa,' veya 'Sehr geehrte ...', sonda 'Liebe Grüße,' veya 'Mit freundlichen Grüßen'. du ile Sie'yi karıştırma."
+    });
+    feedback.push({
+      type: t >= 1 ? "ok" : "err",
+      title: `4) Cümle akışı: ${t}/2`,
+      text: t === 2 ? "Cümleler bağlaçlarla akıcı biçimde bağlanmış."
+        : t === 1 ? "Akış var ama biraz düz: 'weil', 'deshalb', 'dann', 'außerdem' kullan."
+        : "Cümleler kopuk görünüyor. En az 3 cümle yaz ve 'und', 'weil', 'deshalb' ile bağla."
+    });
+    feedback.push({
+      type: l >= 3 ? "ok" : "err",
+      title: `5) Kelime seçimi: ${l}/5`,
+      text: wc < 26 ? "Yazı çok kısa olduğu için kelime puanı verilemedi. Önce 40 kelimeye ulaş."
+        : l >= 4 ? "Kelimeler konuya uygun, tekrar az."
+        : "Aynı kelimeleri tekrar etme; 'weil', 'deshalb', 'außerdem', 'leider' ve konuya uygun A2 kelimeleri kullan."
+    });
+    feedback.push({
+      type: f >= 4 ? "ok" : "err",
+      title: `6) Dilbilgisi ve yazım: ${f}/5`,
+      text: errCount === 0 ? "Dilbilgisi ve yazım hatası bulunamadı."
+        : `${errCount} hata bulundu. Aşağıda her biri renkli işaretli; önerilen doğru yazımı uygula.`
+    });
+
+    marks.slice(0, 12).forEach(m => {
+      const short = m.matched.length > 1 && m.matched.trim() ? `„${escapeHtml(m.matched.trim().slice(0, 60))}“` : "Bu yerdeki boşluk";
+      const tip = m.category === "Interpunktion" && m.matched.trim().length <= 1
+        ? "Noktalama işaretinden önce boşluk bırakma. Örnek: 'Hallo Lisa ,' → 'Hallo Lisa,'."
+        : m.tip;
       feedback.push({
         type: "err",
-        title: `${m.category}: ${m.label}`,
-        text: `„${escapeHtml(m.matched.slice(0, 80))}“ → ${m.tip}${m.suggestion ? ` <code>${escapeHtml(m.suggestion)}</code>` : ""}`
+        title: `${CAT_TR[m.category] || m.category}: ${m.label.replace(/[„“]/g, "")}`,
+        text: `${short} → ${tip}${m.suggestion ? ` Doğrusu: <code>${escapeHtml(m.suggestion)}</code>` : ""}`
       });
     });
 

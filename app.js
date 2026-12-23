@@ -168,7 +168,7 @@
     $("evaluateBtn").textContent = "Auswertung …";
     const rule = E.analyze(currentTask, text);
     let r = Object.assign({}, rule, {
-      verdict: "Kural tabanlı anlık değerlendirme tamamlandı.",
+      verdict: "Resmî ÖSD A2 kurallarına göre değerlendirildi. Neyi düzeltmen gerektiği aşağıda sade Türkçe yazıyor.",
       aiNote: ""
     });
 
@@ -203,8 +203,8 @@
           }
           r.cefr = ai.cefr || r.cefr;
           r.verdict = ai.verdict || "Ücretsiz AI + resmî ÖSD kural motoru birlikte değerlendirdi.";
-          if (ai.comment) r.feedback.unshift({ type: "ok", title: "AI genel önerisi", text: ai.comment });
-          (ai.feedback || []).forEach(f => r.feedback.unshift({ type: f.type || "err", title: f.title || "AI önerisi", text: f.text || "" }));
+          // AI'ın serbest metin yorumu gösterilmez (öğrenciyi yanıltabilecek tutarsız ifadeler olabilir);
+          // yalnızca kriter puanlarına katkı verilir, tüm açıklamalar sade Türkçe kural motorundan gelir.
           r.aiNote = "Ücretsiz AI katkısı: resmî ÖSD A2 kriterleri (A/K/T/L/F) kural motoruyla %75 / %25 birleştirildi. Renkli hata işaretleri tamamen sıkı kural motorundan gelir.";
         } else {
           r.aiNote = "AI servisine şu an ulaşılamadı; değerlendirme sıkı kural motoruyla tamamlandı.";
