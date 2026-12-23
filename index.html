@@ -77,6 +77,17 @@
         </div>
       </header>
 
+      <div class="intro-bar">
+        <div>
+          <strong>ÖSD A2 · Schreiben Aufgabe 1 nedir?</strong>
+          Gelen bir e-postaya yaklaşık <b>50 kelime</b> ile cevap yazarsın. Puanın en büyük kısmı <b>4 sorunun tamamını eksiksiz cevaplamaktan</b> gelir; 40 kelimenin altında puan düşer, 26 kelimenin altı veya yarıdan az madde <b>0 puan (n. b.)</b> olur.
+        </div>
+        <details>
+          <summary>Nasıl çalışır?</summary>
+          <p>Soldaki 4 maddenin hepsine kendi cümlenle cevap ver. <b>Auswerten</b> butonuna bastığında hataların <span class="legend-inline syntax">sözdizimi</span>, <span class="legend-inline morphologie">artikel/kasus</span>, <span class="legend-inline orthografie">yazım</span>, <span class="legend-inline interpunktion">noktalama</span> ve <span class="legend-inline register">hitap</span> renkleriyle işaretlenir ve resmî ÖSD 15 puanlık tablosuna göre puanlanır; bir sonraki görev performansına göre otomatik seçilir.</p>
+        </details>
+      </div>
+
       <div class="grid">
         <section class="card task-card">
           <div class="task-badges">
@@ -87,17 +98,17 @@
           </div>
           <h2 class="task-heading" id="taskHeading"></h2>
           <p class="situation" id="taskSituation"></p>
-          <div class="bullets-head">Schreibe eine Nachricht. Gehe dabei auf diese Punkte ein:</div>
+          <div class="bullets-head">Bu 4 maddeye de cevap yaz <span>(Gehe auf diese Punkte ein)</span></div>
           <ul class="bullets" id="taskBullets"></ul>
           <div class="phrases">
-            <div class="phrases-title">Nützliche Wendungen</div>
+            <div class="phrases-title">Kullanışlı kalıplar · Nützliche Wendungen</div>
             <div id="taskPhrases" class="phrase-list"></div>
           </div>
         </section>
 
         <section class="card editor-card">
           <div class="editor-head">
-            <label for="editor">Deine Nachricht</label>
+            <label for="editor">Yazının · Deine Nachricht</label>
             <div class="editor-tools">
               <span id="wordCount" class="wordcount">0 / 65 Wörter</span>
               <button id="clearBtn" class="icon-btn" title="Temizle">✕</button>
@@ -107,7 +118,7 @@
           <div class="checklist" id="checklist"></div>
           <div class="editor-foot">
             <div id="liveHint" class="live-hint"></div>
-            <button id="evaluateBtn" class="primary-btn">Auswerten →</button>
+            <button id="evaluateBtn" class="primary-btn">Değerlendir / Auswerten →</button>
           </div>
         </section>
       </div>
@@ -130,14 +141,16 @@
 
         <div class="result-cols">
           <div>
-            <h3 class="subhead">Markierter Text</h3>
+            <h3 class="subhead">Kontrol · Renkli işaretli metin (Markierter Text)</h3>
+            <div id="legendResult" class="legend"></div>
+            <div class="muted" style="font-size:11.5px;margin:8px 0 8px">Renkli kelimelerin üzerine gelerek o hatanın açıklamasını görebilirsin.</div>
             <div id="markedText" class="marked-text"></div>
-            <h3 class="subhead">Hinweise &amp; Korrekturen</h3>
+            <h3 class="subhead">Hata açıklamaları &amp; öneriler</h3>
             <div id="feedbackList" class="feedback-list"></div>
             <div id="aiNote" class="ai-note hidden"></div>
           </div>
           <div>
-            <h3 class="subhead">Musterlösung</h3>
+            <h3 class="subhead">Örnek cevap · Musterlösung</h3>
             <div id="modelAnswer" class="model-answer"></div>
             <div class="next-box">
               <div class="next-label">Adaptif seçim</div>
@@ -172,8 +185,8 @@
 
       <div class="setting-row">
         <div>
-          <strong>AI değerlendirmesi (SubQ)</strong>
-          <p>Anahtar sunucuda saklanır. Kredi eklendiğinde Snap puanlaması + Savant detaylı açıklama otomatik açılır.</p>
+          <strong>Ücretsiz AI değerlendirmesi</strong>
+          <p>Anahtar veya kredi gerekmez. AI yalnızca kriter puanlarına ve genel öneriye katkı verir; renkli hata tespiti sıkı kural motoruyla yapılır.</p>
         </div>
         <label class="switch"><input type="checkbox" id="aiToggle" checked /><span></span></label>
       </div>

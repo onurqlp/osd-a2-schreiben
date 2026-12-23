@@ -60,7 +60,7 @@
         <span class="check-mark">${c.done ? "✓" : i + 1}</span>
         <span>${E.escapeHtml(c.bullet)}</span>
       </div>`).join("");
-    const hint = r.marks.length ? `${r.marks.length} Hinweis(e) im Text` : (r.wordCount >= 15 ? "Sieht gut aus ✓" : "Schreibe eine kurze Nachricht …");
+    const hint = r.wordCount >= 15 ? "Kontrol için Auswerten'e bas · Renkli hata işaretlemesi sonda görünür" : "Kısa bir mesaj yazmaya başla …";
     $("liveHint").textContent = hint;
   }
 
@@ -103,7 +103,7 @@
       ? weak.map(([k, v]) => `<button class="weak-chip" data-focus="${E.escapeHtml(k)}">${E.escapeHtml(k)} · ${v}</button>`).join("")
       : '<span class="muted" style="color:#8f9aa5">Henüz veri yok</span>';
     $("aiStatus").className = "dot " + (aiInfo.available ? "on" : "off");
-    $("aiStatus").textContent = aiInfo.available ? "AI: SubQ aktif" : "AI: kural motoru";
+    $("aiStatus").textContent = aiInfo.available ? "AI: ücretsiz aktif" : "AI: kural motoru";
   }
   function clampWidth(v) { return Math.max(8, Math.min(100, v)) + "%"; }
 
@@ -111,6 +111,23 @@
     const cls = pct >= good ? "good" : pct >= warn ? "warn" : "bad";
     return `<div class="criterion"><div class="c-top"><span>${label}</span><span>${display}</span></div>
       <div class="c-bar"><div class="c-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+  }
+
+  const CAT_LABELS = {
+    Syntax: ["Sözdizimi (F→)", "#d43f3f"],
+    Morphologie: ["Artikel / Kasus / Perfekt (FG)", "#9a4fc0"],
+    Orthografie: ["Yazım & büyük harf (FO)", "#d4891a"],
+    Interpunktion: ["Noktalama (FO)", "#2c6fb5"],
+    Register: ["Hitap / Register (K)", "#c42e6c"]
+  };
+  function renderLegend(targetId, counts) {
+    const entries = Object.entries(counts || {});
+    $(targetId).innerHTML = entries.length
+      ? entries.map(([k, v]) => {
+          const info = CAT_LABELS[k] || [k, "#888"];
+          return `<span class="legend-chip"><span class="swatch" style="background:${info[1]}"></span>${info[0]} · ${v}</span>`;
+        }).join("")
+      : '<span class="legend-chip" style="color:var(--good)">✓ Biçimsel hata bulunamadı</span>';
   }
 
   function renderResult(r) {
@@ -127,12 +144,13 @@
     const aNum = typeof b.A === "number" ? b.A : -2;
     const tlNum = typeof b.TL === "number" ? b.TL : -3;
     $("criteria").innerHTML =
-      criterionHtml("A · Aufgabe", `${b.A === "n.b." ? "n. b." : (b.A > 0 ? "+" : "") + b.A + " P."}`, Math.round((aNum + 2) / 3 * 100), 95, 65) +
-      criterionHtml("TL · Textlänge", `${r.wordCount} W. (${b.TL === 0 ? "0" : b.TL} P.)`, Math.round((tlNum + 3) / 3 * 100), 100, 65) +
-      criterionHtml("K · Textsorte / Register", `${b.K} / 2`, b.K / 2 * 100, 100, 50) +
-      criterionHtml("T · Textaufbau / Kohärenz", `${b.T} / 2`, b.T / 2 * 100, 100, 50) +
-      criterionHtml("L · Lexik", `${b.L} / 5`, b.L / 5 * 100, 80, 60) +
-      criterionHtml("F · Formale Richtigkeit", `${b.F} / 5`, b.F / 5 * 100, 80, 60);
+      criterionHtml("A · Görev kapsamı (Aufgabe)", `${b.A === "n.b." ? "n. b." : (b.A > 0 ? "+" : "") + b.A + " P."}`, Math.round((aNum + 2) / 3 * 100), 95, 65) +
+      criterionHtml("TL · Kelime sayısı (Textlänge)", `${r.wordCount} kel. (${b.TL === 0 ? "0" : b.TL} P.)`, Math.round((tlNum + 3) / 3 * 100), 100, 65) +
+      criterionHtml("K · Metin türü / Hitap", `${b.K} / 2`, b.K / 2 * 100, 100, 50) +
+      criterionHtml("T · Akış / Bağlaçlar", `${b.T} / 2`, b.T / 2 * 100, 100, 50) +
+      criterionHtml("L · Söz varlığı (Lexik)", `${b.L} / 5`, b.L / 5 * 100, 80, 60) +
+      criterionHtml("F · Dilbilgisi & yazım", `${b.F} / 5`, b.F / 5 * 100, 80, 60);
+    renderLegend("legendResult", r.categoryCounts);
     $("markedText").innerHTML = r.markedHtml;
     $("feedbackList").innerHTML = r.feedback.map(f => `
       <div class="fb ${f.type}"><div class="fb-icon">${f.type === "ok" ? "✓" : "!"}</div>
@@ -162,10 +180,10 @@
           body: JSON.stringify({ task: currentTask, text: text, ruleTotal: rule.total, ruleCriteria: rule.criteria })
         });
         const data = await res.json();
-        aiInfo = { available: !!data.aiAvailable, reason: data.reason || "" };
+        aiInfo = { available: !!data.aiAvailable, provider: data.provider || "free-ai", reason: data.reason || "" };
         if (data.aiAvailable && data.ai) {
           const ai = data.ai;
-          const w = 0.4;
+          const w = 0.25;
           const bd = Object.assign({}, r.breakdown);
           const blend = (rv, av, lo, hi) => typeof av === "number" ? Math.max(lo, Math.min(hi, Math.round((rv * (1 - w) + av * w)))) : rv;
           if (ai.nb) {
@@ -183,13 +201,12 @@
             r.bestanden = r.total15 >= 3;
           }
           r.cefr = ai.cefr || r.cefr;
-          r.verdict = ai.verdict || "ÖSD Auswertungsbogen: SubQ Snap + kural motoru birlikte değerlendirdi.";
-          (ai.feedback || []).forEach(f => r.feedback.unshift({ type: f.type || "err", title: f.title || "AI Hinweis", text: f.text || "" }));
-          r.aiNote = "AI katkısı: SubQ Snap, resmî ÖSD A2 kriterlerine (A/TL/K/T/L/F) göre kural motoruyla %60 / %40 birleştirildi.";
+          r.verdict = ai.verdict || "Ücretsiz AI + resmî ÖSD kural motoru birlikte değerlendirdi.";
+          if (ai.comment) r.feedback.unshift({ type: "ok", title: "AI genel önerisi", text: ai.comment });
+          (ai.feedback || []).forEach(f => r.feedback.unshift({ type: f.type || "err", title: f.title || "AI önerisi", text: f.text || "" }));
+          r.aiNote = "Ücretsiz AI katkısı: resmî ÖSD A2 kriterleri (A/K/T/L/F) kural motoruyla %75 / %25 birleştirildi. Renkli hata işaretleri tamamen sıkı kural motorundan gelir.";
         } else {
-          r.aiNote = data.reason === "credits"
-            ? "SubQ anahtarı geçerli ama kredi bakiyesi yok; şimdilik kural motoru çalıştı. Kredi eklediğinde AI otomatik açılır."
-            : "AI şu an kapalı; kural motoru ile değerlendirildi.";
+          r.aiNote = "AI servisine şu an ulaşılamadı; değerlendirme sıkı kural motoruyla tamamlandı.";
         }
       } catch (_) {
         aiInfo = { available: false };

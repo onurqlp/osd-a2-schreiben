@@ -283,10 +283,12 @@
     let marked = "", cursor = 0;
     for (const m of marks) {
       marked += escapeHtml(text.slice(cursor, m.from));
-      marked += `<span class="mark" title="${escapeHtml(m.category + " · " + m.label + " — " + m.tip)}">${escapeHtml(text.slice(m.from, m.to))}</span>`;
+      marked += `<span class="mark ${m.category.toLowerCase()}" title="${escapeHtml(m.category + " · " + m.label + " — " + m.tip)}">${escapeHtml(text.slice(m.from, m.to))}</span>`;
       cursor = m.to;
     }
     marked += escapeHtml(text.slice(cursor));
+    const categoryCounts = {};
+    marks.forEach(m => { categoryCounts[m.category] = (categoryCounts[m.category] || 0) + 1; });
 
     return {
       total: total100, total15, bestanden, nb, nbReason, cefr,
@@ -301,7 +303,7 @@
       },
       breakdown: { TL: tl === -99 ? "n.b." : tl, A: a === -99 ? "n.b." : (a > 0 ? "+" : "") + a, K: k, T: t, L: l, F: f },
       wordCount: wc, checklist, covered: proper, bulletCount: n, marks,
-      focusTags, feedback, markedHtml: marked,
+      focusTags, feedback, markedHtml: marked, categoryCounts,
       stats: { uniqueRatio: r1(uniqueRatio), connCount, sentences: sents.length, weightedErrors: r1(weighted) }
     };
   }

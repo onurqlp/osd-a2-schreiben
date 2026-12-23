@@ -65,6 +65,13 @@ h1{font-family:"Fraunces",serif;font-size:28px;margin:4px 0 0;font-weight:700;le
 .primary-btn:disabled{opacity:.45;cursor:not-allowed}
 .danger-btn{background:transparent;border:1px solid #e3b7b1;color:var(--accent);padding:9px 13px;border-radius:9px;font-weight:600}
 
+.intro-bar{background:#fffaf0;border:1px solid #efe3c8;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:12.5px;color:#4e4637;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.intro-bar strong{color:#2f2a22}
+.intro-bar details{margin-top:2px;flex-shrink:0}
+.intro-bar summary{cursor:pointer;font-weight:700;color:var(--accent);white-space:nowrap}
+.intro-bar details[open]{flex-basis:100%}
+.intro-bar details p{margin:8px 0 0;line-height:1.6}
+
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:18px;align-items:start}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
 .task-badges{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
@@ -122,7 +129,28 @@ h1{font-family:"Fraunces",serif;font-size:28px;margin:4px 0 0;font-weight:700;le
 .result-cols{display:grid;grid-template-columns:1.15fr .85fr;gap:26px}
 .subhead{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 10px}
 .marked-text{background:#faf8f4;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.8;white-space:pre-wrap;margin-bottom:20px}
-.mark{background:#fde8e4;border-bottom:2px wavy var(--accent);border-radius:3px;padding:0 2px;cursor:help}
+.mark{background:#fde8e4;border-bottom:2px wavy var(--accent);border-radius:3px;padding:1px 2px;cursor:help;transition:filter .15s}
+.mark:hover{filter:brightness(.94)}
+.mark.syntax{background:#ffe0e0;border-bottom-color:#d43f3f}
+.mark.morphologie{background:#f1e2fa;border-bottom-color:#9a4fc0}
+.mark.orthografie{background:#fff0cf;border-bottom-color:#d4891a}
+.mark.interpunktion{background:#dfeefd;border-bottom-color:#2c6fb5}
+.mark.register{background:#ffdeec;border-bottom-color:#c42e6c}
+
+.live-panel{margin-top:12px;background:#faf8f4;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.live-panel-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.live-panel-head .muted{font-weight:400;text-transform:none;letter-spacing:0}
+.live-marked{min-height:44px;font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:#3b4148}
+.live-marked:empty::before{content:"Yazmaya başladığında hatalar burada renkli görünür…";color:#a4a199;font-size:12.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.legend-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);background:#fff;color:#4b525a;font-weight:600}
+.legend-chip .swatch{width:9px;height:9px;border-radius:3px;display:inline-block}
+.legend-inline{padding:1px 5px;border-radius:4px;font-weight:700}
+.legend-inline.syntax{background:#ffe0e0;color:#a52d2d}
+.legend-inline.morphologie{background:#f1e2fa;color:#76369a}
+.legend-inline.orthografie{background:#fff0cf;color:#99600d}
+.legend-inline.interpunktion{background:#dfeefd;color:#235c9c}
+.legend-inline.register{background:#ffdeec;color:#a32157}
 .feedback-list{display:flex;flex-direction:column;gap:8px}
 .fb{display:flex;gap:10px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#fff}
 .fb.err{background:#fff7f5;border-color:#f3d8d2}
