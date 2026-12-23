@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÖSD A2 · Schreiben — Aufgabe 1 Trainer</title>
+  <meta name="description" content="ÖSD A2 Schriftlicher Ausdruck Aufgabe 1 için adaptif, interaktif Almanca yazma pratiği." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A2</div>
+        <div>
+          <div class="brand-title">Schreibtrainer</div>
+          <div class="brand-sub">ÖSD · Aufgabe 1</div>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-head">
+          <span>Tahmini seviyen</span>
+          <strong id="levelBadge" class="level-pill">A2</strong>
+        </div>
+        <div class="level-bar"><div id="levelFill" class="level-fill"></div></div>
+        <div class="level-meta">
+          <span id="levelLabel">Başlangıç kalibrasyonu</span>
+          <span id="scoreAvg">— / 100</span>
+        </div>
+      </div>
+
+      <nav class="side-stats">
+        <div class="stat"><span>Görev</span><strong id="statTasks">0</strong></div>
+        <div class="stat"><span>Seri</span><strong id="statStreak">0 🔥</strong></div>
+        <div class="stat"><span>XP</span><strong id="statXp">0</strong></div>
+      </nav>
+
+      <div class="side-section">
+        <div class="side-title">Mod</div>
+        <div class="segmented" id="modeSwitch">
+          <button data-mode="practice" class="active">Alıştırma</button>
+          <button data-mode="exam">Sınav · 20 dk</button>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-title">Zayıf alanlar</div>
+        <div id="weakAreas" class="weak-list"><span class="muted">Henüz veri yok</span></div>
+      </div>
+
+      <div class="side-actions">
+        <button id="openErrors" class="ghost-btn">Fehlerheft <span id="errorCount" class="count">0</span></button>
+        <button id="openSettings" class="ghost-btn">Ayarlar &amp; Örnekler</button>
+      </div>
+
+      <div class="side-foot">
+        <span id="aiStatus" class="dot off">AI: kural motoru</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">SCHRIFTLICHER AUSDRUCK · AUFGABE 1</div>
+          <h1 id="taskTitle">Kurze Nachricht / E-Mail</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="timer-box" id="timerBox">
+            <span class="timer-label">Süre</span>
+            <strong id="timer">00:00</strong>
+          </div>
+          <button id="newTaskBtn" class="soft-btn" title="Başka bir görev">↻ Yeni görev</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="card task-card">
+          <div class="task-badges">
+            <span id="taskLevel" class="badge level-a2">A2</span>
+            <span id="taskRegister" class="badge">informell</span>
+            <span id="taskWords" class="badge">45–80 Wörter</span>
+            <span id="taskFocus" class="badge ghost"></span>
+          </div>
+          <h2 class="task-heading" id="taskHeading"></h2>
+          <p class="situation" id="taskSituation"></p>
+          <div class="bullets-head">Schreibe eine Nachricht. Gehe dabei auf diese Punkte ein:</div>
+          <ul class="bullets" id="taskBullets"></ul>
+          <div class="phrases">
+            <div class="phrases-title">Nützliche Wendungen</div>
+            <div id="taskPhrases" class="phrase-list"></div>
+          </div>
+        </section>
+
+        <section class="card editor-card">
+          <div class="editor-head">
+            <label for="editor">Deine Nachricht</label>
+            <div class="editor-tools">
+              <span id="wordCount" class="wordcount">0 / 65 Wörter</span>
+              <button id="clearBtn" class="icon-btn" title="Temizle">✕</button>
+            </div>
+          </div>
+          <textarea id="editor" spellcheck="false" placeholder="Lieber ... ,&#10;&#10;..."></textarea>
+          <div class="checklist" id="checklist"></div>
+          <div class="editor-foot">
+            <div id="liveHint" class="live-hint"></div>
+            <button id="evaluateBtn" class="primary-btn">Auswerten →</button>
+          </div>
+        </section>
+      </div>
+
+      <section id="resultPanel" class="card result-card hidden">
+        <div class="result-head">
+          <div>
+            <div class="eyebrow">AUSWERTUNG</div>
+            <h2 id="resultTitle">Deine Nachricht</h2>
+            <p id="resultVerdict" class="verdict"></p>
+          </div>
+          <div class="result-score">
+            <strong id="totalScore">0</strong><span>/15 P.</span>
+            <div id="resultLevel" class="result-level">A2</div>
+            <div id="resultPercent" class="result-percent"></div>
+          </div>
+        </div>
+
+        <div class="criteria" id="criteria"></div>
+
+        <div class="result-cols">
+          <div>
+            <h3 class="subhead">Markierter Text</h3>
+            <div id="markedText" class="marked-text"></div>
+            <h3 class="subhead">Hinweise &amp; Korrekturen</h3>
+            <div id="feedbackList" class="feedback-list"></div>
+            <div id="aiNote" class="ai-note hidden"></div>
+          </div>
+          <div>
+            <h3 class="subhead">Musterlösung</h3>
+            <div id="modelAnswer" class="model-answer"></div>
+            <div class="next-box">
+              <div class="next-label">Adaptif seçim</div>
+              <p id="nextReason"></p>
+              <button id="nextTaskBtn" class="primary-btn">Nächste Aufgabe →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Fehlerheft -->
+  <div id="errorModal" class="modal hidden">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>Fehlerheft</h2>
+        <button class="icon-btn" data-close>✕</button>
+      </div>
+      <p class="modal-desc">Yazılarında yakalanan tekrar eden hatalar. Bir kategoriye tıklayarak o konuya odaklı yeni görev açabilirsin.</p>
+      <div id="errorBookList" class="error-book"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Ayarlar & Örnekler -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>Ayarlar &amp; Örnekler</h2>
+        <button class="icon-btn" data-close>✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>AI değerlendirmesi (SubQ)</strong>
+          <p>Anahtar sunucuda saklanır. Kredi eklendiğinde Snap puanlaması + Savant detaylı açıklama otomatik açılır.</p>
+        </div>
+        <label class="switch"><input type="checkbox" id="aiToggle" checked /><span></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Kendi ÖSD örneklerini ekle</strong>
+          <p>Gerçek sorularını JSON dizisi olarak yapıştır (alanlar: id, level, title, situation, bullets, register, minWords, targetWords, topics, grammarFocus, checkHints, modelAnswer, usefulPhrases). Mevcut havuza eklenir.</p>
+        </div>
+      </div>
+      <textarea id="importJson" class="import-area" placeholder='[ { "id": "o01", "level": "A2", ... } ]'></textarea>
+      <div class="modal-actions">
+        <button id="importBtn" class="soft-btn">Örnekleri içe aktar</button>
+        <button id="resetBtn" class="danger-btn">İlerlemeyi sıfırla</button>
+      </div>
+      <div id="importMsg" class="import-msg"></div>
+    </div>
+  </div>
+
+  <script src="/tasks.js"></script>
+  <script src="/engine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
