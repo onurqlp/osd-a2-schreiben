@@ -186,11 +186,12 @@
           const w = 0.25;
           const bd = Object.assign({}, r.breakdown);
           const blend = (rv, av, lo, hi) => typeof av === "number" ? Math.max(lo, Math.min(hi, Math.round((rv * (1 - w) + av * w)))) : rv;
-          if (ai.nb) {
-            r.nb = true; r.total15 = 0; r.total = 0; r.bestanden = false;
-            r.nbReason = ai.nbReason || "AI: Aufgaben-Erfüllung unter 50 % (n. b.)";
-          } else if (!r.nb) {
-            bd.A = blend(typeof bd.A === "number" ? bd.A : 0, ai.criteria?.A, -2, 1);
+          // Kural motoru otorite: AI'nın n.b. demesi tek başına 0 puan vermez.
+          const aiA = ai.nb && !r.nb ? Math.max(-1, ai.criteria?.A ?? 0) : ai.criteria?.A;
+          const ruleA = typeof bd.A === "number" ? bd.A : 0;
+          if (!r.nb) {
+            const aLo = Math.max(-2, ruleA - 1), aHi = Math.min(1, ruleA + 1);
+            bd.A = blend(ruleA, typeof aiA === "number" ? Math.max(aLo, Math.min(aHi, aiA)) : ruleA, -2, 1);
             bd.K = blend(bd.K, ai.criteria?.K, 0, 2);
             bd.T = blend(bd.T, ai.criteria?.T, 0, 2);
             bd.L = blend(bd.L, ai.criteria?.L, 0, 5);

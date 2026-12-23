@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
 
   const rubric = `Sen katı bir ÖSD Zertifikat A2 Schreiben değerlendiricisisin. Yalnızca geçerli JSON döndür, asla başka metin veya markdown yazma.
 Resmî ÖSD 15 puan tablosu (TL hariç):
-- A (Aufgabe): -2, -1, 0 veya +1. 4 sorudan 2'si uygun=-2, 3'ü uygun=-1, 4'ü uygun=0, 4'ü uygun+ekstra kendi bilgisi=+1. 4 sorunun yarısından azı veya maddeler sadece kopyalanmışsa "nb": true ve A: -2.
+- A (Aufgabe): ÖNEMLİ: Kural motorunun "kapsam" bilgisini esas al. 4 maddenin 4'ü de öğrencinin kendi cümleleriyle cevaplanmışsa A kesinlikle 0 veya +1 olur, ASLA "nb" veya negatif verme. "nb" yalnızca kapsam 2/4 veya daha azsa ya da maddeler kelimesi kelimesine kopyalanmışsa. 4/4=0, 4/4+ekstra=+1, 3/4=-1, 2/4=-2.
 - K (Textsorte/Register): 0-2 (Anrede, Gruß, du/Sie, Impulstext'e uygunluk)
 - T (Kohärenz): 0-2 (cümle sayısı, bağlaç, akış)
 - L (Lexik): 0-5 (A2 kelime çeşitliliği ve uygunluğu)
