@@ -165,6 +165,78 @@
     $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  async function fetchAi(task, text, rule) {
+    // 1) Vercel serverless fonksiyonu varsa onu kullan
+    try {
+      const res = await fetch("/api/evaluate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, text, ruleTotal: rule.total, ruleCriteria: rule.criteria })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.aiAvailable && d.ai) return d;
+      }
+    } catch (_) { /* statik sayfada /api yok */ }
+
+    // 2) GitHub Pages gibi statik ortamda doğrudan anahtarsız ücretsiz AI
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 16000);
+      const prompt = `Sen katı bir ÖSD Zertifikat A2 Schreiben değerlendiricisisin. Yalnızca geçerli JSON döndür, markdown yazma.
+Resmî ÖSD 15 puan tablosu (TL hariç): A: -2/-1/0/+1 (4 maddenin 4'ü tamamsa kesin 0 veya +1, ASLA n.b.; yarıdan az veya kopyalama ise nb:true ve A:-2), K 0-2, T 0-2, L 0-5, F 0-5, cefr "A1"|"A2"|"A2+"|"B1".
+Kural motoru referansı: puan=${rule.total}/100, kelime=${rule.wordCount}, kapsam=${rule.covered}/${rule.bulletCount}, işaretli hata=${rule.marks.length}.
+Şema: {"A":0,"K":2,"T":1,"L":3,"F":3,"nb":false,"cefr":"A2"}
+
+Görev: ${task.title || ""}
+Durum: ${task.situation || ""}
+4 madde: ${JSON.stringify(task.bullets || [])}
+Register: ${task.register || "informell"}
+Öğrenci metni:\n${text}`;
+      const res = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST", signal: ctrl.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "openai-fast", temperature: 0.1,
+          messages: [{ role: "system", content: "Yalnızca JSON döndür." }, { role: "user", content: prompt }] })
+      });
+      clearTimeout(tm);
+      if (!res.ok) return null;
+      const j = await res.json();
+      const raw = (j.choices?.[0]?.message?.content || "").replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+      const o = JSON.parse(raw);
+      const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+      const nb = o.nb === true || o.A === "nb";
+      return { aiAvailable: true, provider: "free-ai", ai: {
+        criteria: { A: nb ? -2 : cl(o.A, -2, 1), K: cl(o.K, 0, 2), T: cl(o.T, 0, 2), L: cl(o.L, 0, 5), F: cl(o.F, 0, 5) },
+        nb, cefr: ["A1", "A2", "A2+", "B1"].includes(o.cefr) ? o.cefr : null,
+        verdict: "Ücretsiz AI + resmî ÖSD kural motoru birlikte değerlendirdi.", feedback: []
+      } };
+    } catch (_) { return null; }
+  }
+
+  function applyAi(r, ai) {
+    const w = 0.25;
+    const bd = Object.assign({}, r.breakdown);
+    const blend = (rv, av, lo, hi) => typeof av === "number" ? Math.max(lo, Math.min(hi, Math.round((rv * (1 - w) + av * w)))) : rv;
+    // Kural motoru otorite: AI'nın n.b. demesi tek başına 0 puan vermez.
+    const aiA = ai.nb && !r.nb ? Math.max(-1, ai.criteria?.A ?? 0) : ai.criteria?.A;
+    const ruleA = typeof bd.A === "number" ? bd.A : 0;
+    if (!r.nb) {
+      const aLo = Math.max(-2, ruleA - 1), aHi = Math.min(1, ruleA + 1);
+      bd.A = blend(ruleA, typeof aiA === "number" ? Math.max(aLo, Math.min(aHi, aiA)) : ruleA, -2, 1);
+      bd.K = blend(bd.K, ai.criteria?.K, 0, 2);
+      bd.T = blend(bd.T, ai.criteria?.T, 0, 2);
+      bd.L = blend(bd.L, ai.criteria?.L, 0, 5);
+      bd.F = blend(bd.F, ai.criteria?.F, 0, 5);
+      r.breakdown = bd;
+      r.total15 = Math.max(0, Math.min(15, bd.A + (typeof bd.TL === "number" ? bd.TL : 0) + bd.K + bd.T + bd.L + bd.F));
+      r.total = Math.round(r.total15 / 15 * 100);
+      r.bestanden = r.total15 >= 3;
+    }
+    r.cefr = ai.cefr || r.cefr;
+    r.verdict = ai.verdict || "Ücretsiz AI + resmî ÖSD kural motoru birlikte değerlendirdi.";
+    r.aiNote = "Ücretsiz AI katkısı: resmî ÖSD A2 kriterleri (A/K/T/L/F) kural motoruyla %75 / %25 birleştirildi. Renkli hata işaretleri tamamen sıkı kural motorundan gelir.";
+  }
+
   async function evaluate(auto) {
     const text = $("editor").value.trim();
     if (!text) { $("editor").focus(); return; }
@@ -177,46 +249,10 @@
     });
 
     if (state.aiEnabled) {
-      try {
-        const res = await fetch("/api/evaluate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ task: currentTask, text: text, ruleTotal: rule.total, ruleCriteria: rule.criteria })
-        });
-        const data = await res.json();
-        aiInfo = { available: !!data.aiAvailable, provider: data.provider || "free-ai", reason: data.reason || "" };
-        if (data.aiAvailable && data.ai) {
-          const ai = data.ai;
-          const w = 0.25;
-          const bd = Object.assign({}, r.breakdown);
-          const blend = (rv, av, lo, hi) => typeof av === "number" ? Math.max(lo, Math.min(hi, Math.round((rv * (1 - w) + av * w)))) : rv;
-          // Kural motoru otorite: AI'nın n.b. demesi tek başına 0 puan vermez.
-          const aiA = ai.nb && !r.nb ? Math.max(-1, ai.criteria?.A ?? 0) : ai.criteria?.A;
-          const ruleA = typeof bd.A === "number" ? bd.A : 0;
-          if (!r.nb) {
-            const aLo = Math.max(-2, ruleA - 1), aHi = Math.min(1, ruleA + 1);
-            bd.A = blend(ruleA, typeof aiA === "number" ? Math.max(aLo, Math.min(aHi, aiA)) : ruleA, -2, 1);
-            bd.K = blend(bd.K, ai.criteria?.K, 0, 2);
-            bd.T = blend(bd.T, ai.criteria?.T, 0, 2);
-            bd.L = blend(bd.L, ai.criteria?.L, 0, 5);
-            bd.F = blend(bd.F, ai.criteria?.F, 0, 5);
-            r.breakdown = bd;
-            r.total15 = Math.max(0, Math.min(15, bd.A + (typeof bd.TL === "number" ? bd.TL : 0) + bd.K + bd.T + bd.L + bd.F));
-            r.total = Math.round(r.total15 / 15 * 100);
-            r.bestanden = r.total15 >= 3;
-          }
-          r.cefr = ai.cefr || r.cefr;
-          r.verdict = ai.verdict || "Ücretsiz AI + resmî ÖSD kural motoru birlikte değerlendirdi.";
-          // AI'ın serbest metin yorumu gösterilmez (öğrenciyi yanıltabilecek tutarsız ifadeler olabilir);
-          // yalnızca kriter puanlarına katkı verilir, tüm açıklamalar sade Türkçe kural motorundan gelir.
-          r.aiNote = "Ücretsiz AI katkısı: resmî ÖSD A2 kriterleri (A/K/T/L/F) kural motoruyla %75 / %25 birleştirildi. Renkli hata işaretleri tamamen sıkı kural motorundan gelir.";
-        } else {
-          r.aiNote = "AI servisine şu an ulaşılamadı; değerlendirme sıkı kural motoruyla tamamlandı.";
-        }
-      } catch (_) {
-        aiInfo = { available: false };
-        r.aiNote = "AI servisine ulaşılamadı; kural motoru ile değerlendirildi.";
-      }
+      const data = await fetchAi(currentTask, text, rule);
+      aiInfo = { available: !!data, provider: data?.provider || "free-ai" };
+      if (data && data.ai) applyAi(r, data.ai);
+      else r.aiNote = "AI servisine şu an ulaşılamadı; değerlendirme sıkı kural motoruyla tamamlandı.";
     }
 
     E.updateProfile(state.profile, r, currentTask);
