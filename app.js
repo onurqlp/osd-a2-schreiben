@@ -29,7 +29,7 @@
   let lastResult = null;
   let seconds = 0;
   let timerId = null;
-  let aiInfo = { available: null, reason: "" };
+  let aiInfo = { available: true, provider: "free-ai", reason: "" };
 
   const levelClass = l => "level-" + String(l).replace("+", "p").toLowerCase();
 
