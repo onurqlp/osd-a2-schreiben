@@ -248,7 +248,7 @@ Register: ${task.register || "informell"}
       aiNote: ""
     });
 
-    if (state.aiEnabled) {
+    if (state.aiEnabled && !rule.nb) {
       const data = await fetchAi(currentTask, text, rule);
       aiInfo = { available: !!data, provider: data?.provider || "free-ai" };
       if (data && data.ai) applyAi(r, data.ai);

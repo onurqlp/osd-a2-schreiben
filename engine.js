@@ -150,13 +150,26 @@
     const groups = hintGroups(task);
     const bullets = task.bullets || [];
 
+    // Kopya tespiti: görev metni / Impulstext / sorular cevap alanına yapıştırılmış mı?
+    function shingles(s, k) {
+      const w = fold(s).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+      const out = [];
+      for (let i = 0; i + k <= w.length; i++) out.push(w.slice(i, i + k).join(" "));
+      return out;
+    }
+    const promptText = [task.situation || "", (task.bullets || []).join(" ")].join(" ");
+    const p6 = shingles(promptText, 6), s6 = new Set(shingles(text, 6));
+    const p8 = shingles(promptText, 8), s8 = new Set(shingles(text, 8));
+    const ratio6 = p6.length ? p6.filter(x => s6.has(x)).length / p6.length : 0;
+    const promptCopied = ratio6 >= 0.12 || p8.some(x => s8.has(x));
+
     const checklist = bullets.map((b, i) => {
       const hints = groups[i] || [];
       const hits = hints.filter(h => norm.includes(fold(h)));
       const clean = b.replace(/^·\s*/, "").trim();
       const stem = fold(clean).split(/\s+/).filter(w => w.length > 3).slice(0, 3).join(" ");
       const copied = stem.length > 5 && norm.includes(stem) && hits.length <= 1;
-      const done = hints.length ? hits.length > 0 : wc > 15;
+      const done = !promptCopied && (hints.length ? hits.length > 0 : wc > 15);
       return { bullet: b, done, copied, proper: done && !copied, hints, hits };
     });
 
@@ -171,7 +184,10 @@
     /* --- TL: Textlänge (offizieller Abzug) --- */
     let tl = 0, tlNote = "40 Wörter und mehr → kein Abzug";
     let nb = false, nbReason = "";
-    if (wc < 26) { tl = -99; tlNote = "weniger als 26 Wörter → nicht bewertbar (n. b.)"; nb = true; nbReason = "Textlänge unter 26 Wörtern (TL: n. b.)"; }
+    if (promptCopied) {
+      tl = -99; tlNote = "Görev metni kopyalandı → 0 puan (n. b.)";
+      nb = true; nbReason = "Görev metni / sorular kopyalanmış (ÖSD: n. b. = 0 puan)";
+    } else if (wc < 26) { tl = -99; tlNote = "weniger als 26 Wörter → nicht bewertbar (n. b.)"; nb = true; nbReason = "Textlänge unter 26 Wörtern (TL: n. b.)"; }
     else if (wc <= 30) { tl = -3; tlNote = "30–26 Wörter → −3 Punkte"; }
     else if (wc <= 35) { tl = -2; tlNote = "35–31 Wörter → −2 Punkte"; }
     else if (wc <= 39) { tl = -1; tlNote = "39–36 Wörter → −1 Punkt"; }
@@ -182,7 +198,9 @@
     const partial = checklist.filter(c => c.done && c.copied).length;
     const coverage = (proper + partial * 0.5) / n;
     let a = -2, aNote = "";
-    if (coverage < 0.5 || (partial >= proper && partial > 0)) {
+    if (promptCopied) {
+      a = -99; aNote = "Görev metni / Impulstext / sorular kopyalanmış → resmî ÖSD kuralı: n. b. (0 puan). Kendi cümlenle cevap yaz.";
+    } else if (coverage < 0.5 || (partial >= proper && partial > 0)) {
       a = -99; aNote = "weniger als 50 % der Vorgaben bzw. überwiegend nur zitiert → n. b. (0 Punkte)";
       nb = true; nbReason = nbReason || "Aufgabe nicht zur Hälfte erfüllt / nur abgeschrieben (A: n. b.)";
     } else if (proper === n) {
@@ -273,6 +291,10 @@
       : k < 2 ? "Başa selamlama, sona kapanış ekle ve du/Sie kullanımını tutarlı tut."
       : f <= 2 ? "Aşağıda renkli işaretli dilbilgisi hatalarını tek tek düzelt."
       : "Çok iyi! Küçük yazım ve akış iyileştirmeleriyle puanını yükseltebilirsin.";
+    if (promptCopied) {
+      feedback.push({ type: "err", title: "Kopya tespiti · 0 puan (n. b.)",
+        text: "Soldaki görev metnini / soruları cevap alanına yapıştırmışsın. ÖSD'de bu n. b. (= 0 puan) sayılır. Sadece kendi cevabını, yaklaşık 50 kelime ile yaz." });
+    }
     feedback.push({ type: nb || a < 0 ? "err" : "ok", title: "Kısa özet", text: firstFix });
 
     feedback.push({
